@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Калькулятор сложных процентов</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 800px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 32px;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .input-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        input[type="number"] {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .results {
+            margin-top: 30px;
+            padding: 25px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 15px;
+            display: none;
+        }
+
+        .results.show {
+            display: block;
+            animation: slideIn 0.4s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+        }
+
+        .result-item:last-child {
+            border-bottom: none;
+        }
+
+        .result-label {
+            color: #555;
+            font-weight: 500;
+        }
+
+        .result-value {
+            color: #333;
+            font-weight: 700;
+            font-size: 18px;
+        }
+
+        .result-value.highlight {
+            color: #667eea;
+            font-size: 24px;
+        }
+
+        .chart-container {
+            margin-top: 30px;
+            padding: 20px;
+            background: white;
+            border-radius: 15px;
+            display: none;
+        }
+
+        .chart-container.show {
+            display: block;
+        }
+
+        .bar-chart {
+            display: flex;
+            align-items: flex-end;
+            height: 200px;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .bar {
+            flex: 1;
+            background: linear-gradient(to top, #667eea, #764ba2);
+            border-radius: 5px 5px 0 0;
+            position: relative;
+            transition: all 0.3s;
+        }
+
+        .bar:hover {
+            opacity: 0.8;
+        }
+
+        .bar-label {
+            position: absolute;
+            bottom: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 12px;
+            color: #666;
+            white-space: nowrap;
+        }
+
+        .bar-value {
+            position: absolute;
+            top: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 11px;
+            color: #333;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .legend {
+            display: flex;
+            gap: 20px;
+            margin-top: 40px;
+            flex-wrap: wrap;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 25px;
+            }
+
+            .row {
+                grid-template-columns: 1fr;
+            }
+
+            h1 {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>💰 Калькулятор сложных процентов</h1>
+        <p class="subtitle">Рассчитайте будущую стоимость ваших инвестиций</p>
+
+        <form id="calculatorForm">
+            <div class="input-group">
+                <label for="principal">Начальная сумма (₽)</label>
+                <input type="number" id="principal" value="100000" min="0" step="1000" required>
+            </div>
+
+            <div class="row">
+                <div class="input-group">
+                    <label for="rate">Годовая ставка (%)</label>
+                    <input type="number" id="rate" value="10" min="0" max="100" step="0.1" required>
+                </div>
+
+                <div class="input-group">
+                    <label for="years">Период (лет)</label>
+                    <input type="number" id="years" value="10" min="1" max="50" required>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="input-group">
+                    <label for="contribution">Ежемесячный взнос (₽)</label>
+                    <input type="number" id="contribution" value="5000" min="0" step="100">
+                </div>
+
+                <div class="input-group">
+                    <label for="compound">Частота начисления</label>
+                    <select id="compound" style="width: 100%; padding: 12px 16px; border: 2px solid #e0e0e0; border-radius: 10px; font-size: 16px;">
+                        <option value="12">Ежемесячно</option>
+                        <option value="4">Ежеквартально</option>
+                        <option value="1">Ежегодно</option>
+                    </select>
+                </div>
+            </div>
+
+            <button type="submit">Рассчитать</button>
+        </form>
+
+        <div class="results" id="results">
+            <div class="result-item">
+                <span class="result-label">Итоговая сумма:</span>
+                <span class="result-value highlight" id="finalAmount">0 ₽</span>
+            </div>
+            <div class="result-item">
+                <span class="result-label">Внесено средств:</span>
+                <span class="result-value" id="totalContributions">0 ₽</span>
+            </div>
+            <div class="result-item">
+                <span class="result-label">Заработано процентов:</span>
+                <span class="result-value" id="totalInterest">0 ₽</span>
+            </div>
+            <div class="result-item">
+                <span class="result-label">Доходность:</span>
+                <span class="result-value" id="roi">0%</span>
+            </div>
+        </div>
+
+        <div class="chart-container" id="chartContainer">
+            <h3 style="color: #333; margin-bottom: 10px;">Рост капитала по годам</h3>
+            <div class="bar-chart" id="barChart"></div>
+            <div class="legend">
+                <div class="legend-item">
+                    <div class="legend-color" style="background: #667eea;"></div>
+                    <span>Внесенные средства</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: #764ba2;"></div>
+                    <span>Проценты</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('calculatorForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            calculateCompoundInterest();
+        });
+
+        function calculateCompoundInterest() {
+            const principal = parseFloat(document.getElementById('principal').value);
+            const rate = parseFloat(document.getElementById('rate').value) / 100;
+            const years = parseInt(document.getElementById('years').value);
+            const monthlyContribution = parseFloat(document.getElementById('contribution').value) || 0;
+            const compoundFrequency = parseInt(document.getElementById('compound').value);
+
+            let yearlyData = [];
+            let amount = principal;
+            let totalContributions = principal;
+
+            for (let year = 1; year <= years; year++) {
+                for (let period = 0; period < compoundFrequency; period++) {
+                    const periodsPerYear = compoundFrequency;
+                    const monthsPerPeriod = 12 / periodsPerYear;
+                    
+                    amount = amount * (1 + rate / compoundFrequency);
+                    
+                    const contributionsThisPeriod = monthlyContribution * monthsPerPeriod;
+                    amount += contributionsThisPeriod;
+                    totalContributions += contributionsThisPeriod;
+                }
+                
+                yearlyData.push({
+                    year: year,
+                    amount: amount,
+                    contributions: totalContributions
+                });
+            }
+
+            const finalAmount = amount;
+            const totalInterest = finalAmount - totalContributions;
+            const roi = ((finalAmount - totalContributions) / totalContributions * 100).toFixed(2);
+
+            document.getElementById('finalAmount').textContent = formatCurrency(finalAmount);
+            document.getElementById('totalContributions').textContent = formatCurrency(totalContributions);
+            document.getElementById('totalInterest').textContent = formatCurrency(totalInterest);
+            document.getElementById('roi').textContent = roi + '%';
+
+            document.getElementById('results').classList.add('show');
+            
+            drawChart(yearlyData);
+        }
+
+        function drawChart(data) {
+            const chartContainer = document.getElementById('barChart');
+            chartContainer.innerHTML = '';
+            
+            const maxAmount = Math.max(...data.map(d => d.amount));
+            const step = Math.max(1, Math.floor(data.length / 10));
+            
+            data.forEach((d, index) => {
+                if (index % step === 0 || index === data.length - 1) {
+                    const bar = document.createElement('div');
+                    bar.className = 'bar';
+                    const heightPercent = (d.amount / maxAmount) * 100;
+                    bar.style.height = heightPercent + '%';
+                    
+                    const label = document.createElement('div');
+                    label.className = 'bar-label';
+                    label.textContent = 'Год ' + d.year;
+                    
+                    const value = document.createElement('div');
+                    value.className = 'bar-value';
+                    value.textContent = formatCurrency(d.amount, true);
+                    
+                    bar.appendChild(label);
+                    bar.appendChild(value);
+                    chartContainer.appendChild(bar);
+                }
+            });
+            
+            document.getElementById('chartContainer').classList.add('show');
+        }
+
+        function formatCurrency(amount, short = false) {
+            if (short && amount >= 1000000) {
+                return (amount / 1000000).toFixed(1) + 'M ₽';
+            }
+            return amount.toLocaleString('ru-RU', {
+                minimumFractionDigits: 0,
+                maximumFractionDigits: 0
+            }) + ' ₽';
+        }
+
+        window.addEventListener('load', function() {
+            calculateCompoundInterest();
+        });
+    </script>
+</body>
+</html>
